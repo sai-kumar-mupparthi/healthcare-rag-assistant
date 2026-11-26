@@ -5,6 +5,8 @@
 
 > Case study of production work. This repo describes the system design and results — it contains no employer code or data.
 
+> ▶ **Includes a runnable demo on synthetic data:** see [Run the demo](#run-the-demo) below.
+
 ## What it is
 A Retrieval-Augmented Generation (RAG) system that gives clinical staff self-serve, semantic access to healthcare policies and clinical guidelines — instead of manually searching documents.
 
@@ -22,3 +24,39 @@ Python · LangChain · LlamaIndex · LLMs · Embeddings · FAISS · Pinecone · 
 
 ## Skills demonstrated
 RAG architecture · Semantic search · Vector databases · Prompt engineering · LLM application development
+
+---
+
+## Run the demo
+
+[![tests](https://github.com/sai-kumar-mupparthi/healthcare-rag-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/sai-kumar-mupparthi/healthcare-rag-assistant/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+
+> **About this demo.** The production system above is described as a case study and contains no employer code or data. This repo also includes a small, runnable demo that applies the same approach at laptop scale on **synthetic / sample data**. Its numbers come from that synthetic data and are not the production results.
+
+```bash
+pip install -r requirements-demo.txt
+python rag_demo.py "How much notice is needed to swap a shift?"
+python rag_demo.py --eval
+pytest -q
+```
+
+**Sample output**
+
+```text
+$ python rag_demo.py "How much notice is needed to swap a shift?"
+- Shift swaps require 48 hours notice and approval from the charge nurse. [source: staffing]
+- Swaps that would create more than 60 hours in one week are not permitted. [source: staffing]
+$ python rag_demo.py --eval
+ hit@1: 1.00
+ hit@3: 1.00
+   mrr: 1.00
+```
+
+**What's inside `rag_demo.py`**
+
+- Paragraph chunking of policy documents (`sample_docs/`: four short **sample** policies written for this demo)
+- TF-IDF vector index with light stemming and cosine-similarity search (swap in sentence embeddings + FAISS/Pinecone to scale)
+- Grounded, extractive answers with a `[source: ...]` citation on every line
+- A confidence guardrail: low-similarity questions get *"I couldn't find this"* instead of a made-up answer
+- Retrieval evaluation on a labelled question set: hit@1, hit@3 and MRR
