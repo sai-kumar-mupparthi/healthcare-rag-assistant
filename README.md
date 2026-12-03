@@ -18,16 +18,10 @@ A Retrieval-Augmented Generation (RAG) system that gives clinical staff self-ser
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Ingestion
-        direction LR
-        A[Policy & clinical<br/>guideline documents] --> B[Chunking] --> C[Embeddings] --> D[(Vector store<br/>FAISS / Pinecone)]
-    end
-    subgraph Query
-        direction LR
-        U[Clinical staff<br/>question] --> API[FastAPI<br/>endpoint] --> R[Retriever<br/>LangChain / LlamaIndex] --> L[LLM] --> ANS[Answer with<br/>source citations]
-    end
-    R -.->|semantic search, top-k chunks| D
+flowchart LR
+    A[Policy & clinical<br/>guideline documents] --> B[Chunking] --> C[Embeddings] --> D[(Vector store<br/>FAISS / Pinecone)]
+    U[Clinical staff<br/>question] --> API[FastAPI<br/>endpoint] --> R[Retriever<br/>LangChain / LlamaIndex] --> L[LLM] --> ANS[Answer with<br/>source citations]
+    D -->|top-k chunks| R
 ```
 
 The runnable demo (`rag_demo.py`) follows the same flow at laptop scale: paragraph chunking, a TF-IDF index instead of embeddings + FAISS/Pinecone, cosine-similarity retrieval, extractive answers with a `[source: ...]` citation on every line, and a confidence guardrail that says "I couldn't find this" for low-similarity questions.
