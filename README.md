@@ -15,6 +15,27 @@ A Retrieval-Augmented Generation (RAG) system that gives clinical staff self-ser
 - Embedding + vector search pipeline using FAISS and Pinecone
 - LLM-powered internal knowledge assistant integrated into healthcare operations
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Ingestion
+        A[Policy & clinical guideline documents] --> B[Chunking]
+        B --> C[Embeddings]
+        C --> D[(Vector store<br/>FAISS / Pinecone)]
+    end
+    subgraph Query
+        U[Clinical staff question] --> API[FastAPI endpoint]
+        API --> R[Retriever<br/>LangChain / LlamaIndex]
+        R -->|semantic search| D
+        D -->|top-k chunks| R
+        R --> L[LLM]
+        L --> ANS[Answer with source citations]
+    end
+```
+
+The runnable demo (`rag_demo.py`) follows the same flow at laptop scale: paragraph chunking, a TF-IDF index instead of embeddings + FAISS/Pinecone, cosine-similarity retrieval, extractive answers with a `[source: ...]` citation on every line, and a confidence guardrail that says "I couldn't find this" for low-similarity questions.
+
 ## Results
 - **40% reduction** in information search time
 - Serves **500+ clinical staff** members
